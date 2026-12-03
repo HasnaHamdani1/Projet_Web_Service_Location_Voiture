@@ -2,7 +2,7 @@
 
 Jetons HS256 émis par service_auth : `sub` = id utilisateur (chaîne), `role` = CLIENT | ADMINISTRATEUR, `exp`,
 et pour un administrateur `service` = VEHICULE | RESERVATION | CONTRAT | RETOUR (service qu'il gère).
-Tout administrateur peut consulter ; seul l'administrateur du service RESERVATION agit sur les réservations.
+Un seul administrateur pour toute l'application : il consulte et gère les réservations.
 Les microservices peuvent aussi s'identifier par l'en-tête X-API-Key (SERVICE_API_KEYS).
 """
 from dataclasses import dataclass
@@ -33,7 +33,8 @@ class Acteur:
 
     @property
     def gere_les_reservations(self) -> bool:
-        return self.role == ADMIN and self.service == SERVICE_RESERVATION
+        # Un seul administrateur pour toute l'application : il gère tous les services
+        return self.role == ADMIN
 
     @property
     def est_admin(self) -> bool:
@@ -120,9 +121,9 @@ def administrateur_ou_service(acteur: Acteur = Depends(acteur_requis)) -> Acteur
 
 
 def verifier_gestion_reservations(acteur: Acteur) -> None:
-    """Un administrateur n'agit sur les réservations que s'il gère le service Réservation."""
+    """L'administrateur (unique) gère les réservations ; un client ou un service n'est pas concerné."""
     if acteur.est_admin and not acteur.gere_les_reservations:
-        raise Interdit("Action réservée à l'administrateur du service Réservation.", code="service_non_autorise")
+        raise Interdit("Action réservée à l'administrateur.", code="service_non_autorise")
 
 
 def admin_reservations(acteur: Acteur = Depends(administrateur)) -> Acteur:

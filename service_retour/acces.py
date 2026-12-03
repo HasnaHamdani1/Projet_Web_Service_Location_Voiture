@@ -2,7 +2,7 @@
 
 - Lecture (GET) : ouverte (tableau de bord, interface Retours).
 - Écriture (enregistrer, traiter, modifier, supprimer un retour) : réservée à l'administrateur
-  du service Retour (jeton de service_auth avec le claim service = RETOUR).
+  de l'application (un seul administrateur pour tous les services, jeton de service_auth).
 """
 import os
 
@@ -28,6 +28,6 @@ def admin_retours(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) 
     except (InvalidTokenError, KeyError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=401, detail="Jeton invalide ou expiré",
                             headers={"WWW-Authenticate": "Bearer"}) from exc
-    if identite["role"] != "ADMINISTRATEUR" or identite["service"] != SERVICE_RETOUR:
-        raise HTTPException(status_code=403, detail="Action réservée à l'administrateur du service Retour")
+    if identite["role"] != "ADMINISTRATEUR":
+        raise HTTPException(status_code=403, detail="Action réservée à l'administrateur")
     return identite

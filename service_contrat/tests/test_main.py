@@ -44,8 +44,8 @@ def client_test(monkeypatch):
     main.app.dependency_overrides[get_db] = obtenir_session
     try:
         with TestClient(main.app) as client:
-            # Par défaut : administrateur du service Contrat (Sara)
-            client.headers.update(jeton("CONTRAT"))
+            # Par défaut : administrateur (unique) de l'application
+            client.headers.update(jeton(None))
             yield client
     finally:
         main.app.dependency_overrides.pop(get_db, None)
@@ -226,12 +226,9 @@ def test_requete_cors_autorise_le_put_de_cloture(client_test):
     assert reponse.headers["Access-Control-Allow-Origin"] == ORIGINE_FRONTEND
 
 
-def test_ecriture_refusee_sans_jeton_ou_a_un_admin_d_un_autre_service(client_test, reservation_confirmee):
+def test_ecriture_refusee_sans_jeton_ou_a_un_client(client_test, reservation_confirmee):
     sans_jeton = {"Authorization": ""}
     assert client_test.post("/contrats", json={"reservation_id": 1}, headers=sans_jeton).status_code == 401
-    for service in ("VEHICULE", "RESERVATION", "RETOUR"):
-        reponse = client_test.post("/contrats", json={"reservation_id": 1}, headers=jeton(service))
-        assert reponse.status_code == 403, service
     assert client_test.post("/contrats", json={"reservation_id": 1}, headers=jeton(None, role="CLIENT")).status_code == 403
     # La lecture reste ouverte (service Retour, pages Contrat, tableau de bord)
     assert client_test.get("/contrats", headers=sans_jeton).status_code == 200

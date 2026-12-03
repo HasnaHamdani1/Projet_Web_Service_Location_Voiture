@@ -29,10 +29,10 @@ function chargeUtile() {
   }
 }
 
-// Seul l'administrateur du service Retour (Hasna) utilise cette interface
+// L'administrateur de l'application (un seul pour tous les services) utilise cette interface
 export function estAdminRetour() {
   const charge = chargeUtile();
-  return Boolean(charge && charge.role === 'ADMINISTRATEUR' && charge.service === 'RETOUR');
+  return Boolean(charge && charge.role === 'ADMINISTRATEUR');
 }
 
 export function idAdmin() {

@@ -104,22 +104,9 @@ def test_cors_pages_de_l_equipe_depuis_un_autre_pc(client):
     assert "access-control-allow-origin" not in r.headers
 
 
-def test_admin_d_un_autre_service_consulte_mais_n_agit_pas(client, h_claire, h_admin, h_admin_vehicules):
-    """Chaque admin agit seulement dans son service : l'admin Véhicule lit les réservations, sans les gérer."""
+def test_admin_unique_gere_les_reservations(client, h_claire, h_admin):
+    """Un seul administrateur (jeton sans service) : il consulte et gère les réservations ; un client non."""
     rid = creer(client, h_claire, debut=40, fin=43)["id"]
-    # Lecture : autorisée à tout administrateur (tableau de bord)
-    assert client.get("/reservations", headers=h_admin_vehicules).status_code == 200
-    assert client.get(f"/reservations/{rid}", headers=h_admin_vehicules).status_code == 200
-    # Actions de l'agence : refusées (403) à l'admin d'un autre service
-    for methode, url, corps_json in [
-        ("patch", f"/reservations/{rid}/statut", {"statut": "CONFIRMEE"}),
-        ("put", f"/reservations/{rid}/annulation", {"motif": "test"}),
-        ("post", f"/reservations/{rid}/paiement", {"paiement_reussi": True}),
-        ("get", "/reservations/export.csv", None),
-        ("get", "/clients", None),
-    ]:
-        rep = getattr(client, methode)(url, headers=h_admin_vehicules, **({"json": corps_json} if corps_json else {}))
-        assert rep.status_code == 403, (url, rep.status_code)
-        assert rep.json()["code"] == "service_non_autorise"
-    # L'admin du service Réservation, lui, peut confirmer
+    assert client.get("/reservations", headers=h_admin).status_code == 200
+    assert client.get("/reservations/export.csv", headers=h_claire).status_code == 403
     assert client.patch(f"/reservations/{rid}/statut", json={"statut": "CONFIRMEE"}, headers=h_admin).status_code == 200

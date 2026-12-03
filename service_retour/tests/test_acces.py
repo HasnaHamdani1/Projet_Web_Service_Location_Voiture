@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-"""Droits par service : seul l'administrateur du service Retour enregistre, modifie ou supprime un retour."""
+"""Seul l'administrateur (unique) de l'application enregistre, modifie ou supprime un retour."""
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -31,9 +31,6 @@ def test_ecriture_refusee_sans_jeton(monkeypatch):
     assert client.delete("/retours/1").status_code == 401
 
 
-def test_ecriture_refusee_aux_admins_des_autres_services(monkeypatch):
+def test_ecriture_refusee_a_un_client(monkeypatch):
     monkeypatch.setenv("JWT_SECRET", SECRET)
-    for service in ("VEHICULE", "RESERVATION", "CONTRAT"):
-        assert client.post("/retours/traiter", json=CORPS, headers=jeton(service)).status_code == 403, service
-        assert client.put("/retours/1", json={}, headers=jeton(service)).status_code == 403, service
     assert client.post("/retours", json=CORPS, headers=jeton(None, role="CLIENT")).status_code == 403

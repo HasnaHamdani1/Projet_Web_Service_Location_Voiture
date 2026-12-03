@@ -189,14 +189,8 @@ def jeton(user_id: int, role: str, minutes: int = 30, service: str | None = None
 
 @pytest.fixture
 def h_admin():
-    """Administrateur du service Réservation (Maryam)."""
-    return jeton(ADMIN, "ADMINISTRATEUR", service="RESERVATION")
-
-
-@pytest.fixture
-def h_admin_vehicules():
-    """Administrateur d'un autre service (Véhicule) : consulte mais n'agit pas sur les réservations."""
-    return jeton(ADMIN, "ADMINISTRATEUR", service="VEHICULE")
+    """Administrateur (unique) de l'application : gère tous les services."""
+    return jeton(ADMIN, "ADMINISTRATEUR")
 
 
 @pytest.fixture

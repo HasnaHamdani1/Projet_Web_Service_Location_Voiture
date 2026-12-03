@@ -33,25 +33,15 @@ def require_admin(identity: dict = Depends(current_user)):
 
 
 # ---------------------------------------------------------------------------
-# Droits par service : tout administrateur consulte, seul l'administrateur du service
-# Contrat (claim service = CONTRAT du jeton de service_auth) crée, valide ou clôture un contrat.
+# Un seul administrateur pour toute l'application : il crée, valide ou clôture les contrats.
 # Le service Retour clôture aussi un contrat, avec sa clé X-API-Key (CONTRAT_SERVICE_API_KEYS).
 SERVICE_CONTRAT = "CONTRAT"
-
-
-def _service_du_jeton(credentials: HTTPAuthorizationCredentials | None) -> str | None:
-    try:
-        return jwt.decode(credentials.credentials, os.getenv("JWT_SECRET", ""), algorithms=["HS256"]).get("service")
-    except (InvalidTokenError, AttributeError):
-        return None
 
 
 def require_admin_contrats(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     identity: dict = Depends(require_admin),
 ):
-    if _service_du_jeton(credentials) != SERVICE_CONTRAT:
-        raise HTTPException(status_code=403, detail="Action réservée à l'administrateur du service Contrat")
     return identity
 
 

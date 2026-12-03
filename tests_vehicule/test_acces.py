@@ -1,4 +1,4 @@
-"""Service Véhicule : lecture publique, écriture réservée à l'administrateur du service Véhicule,
+"""Service Véhicule : lecture publique, écriture réservée à l'administrateur (unique) de l'application,
 changement de statut aussi permis au service Retour avec sa clé X-API-Key."""
 import os
 import sys
@@ -29,15 +29,13 @@ VEHICULE = {"immatriculation": "TEST-1", "marque": "Dacia", "modele": "Logan", "
             "prix_par_jour": 300, "statut": "DISPONIBLE"}
 
 
-def test_droits_par_service():
-    # Écriture refusée sans jeton, à un client et aux admins des autres services
+def test_droits_admin_unique():
+    # Écriture refusée sans jeton et à un client
     assert client.post("/vehicules", json=VEHICULE).status_code == 401
     assert client.post("/vehicules", json=VEHICULE, headers=jeton(None, role="CLIENT")).status_code == 403
-    for service in ("RESERVATION", "CONTRAT", "RETOUR"):
-        assert client.post("/vehicules", json=VEHICULE, headers=jeton(service)).status_code == 403, service
 
-    # L'administrateur Véhicule ajoute ; l'administrateur enregistré est celui du jeton
-    r = client.post("/vehicules", json={**VEHICULE, "administrateur_id": 99}, headers=jeton("VEHICULE", user_id=7))
+    # L'administrateur (unique, sans service) ajoute ; l'administrateur enregistré est celui du jeton
+    r = client.post("/vehicules", json={**VEHICULE, "administrateur_id": 99}, headers=jeton(None, user_id=7))
     assert r.status_code == 201, r.text
     vid = r.json()["id"]
     assert r.json()["administrateur_id"] == 7
@@ -45,12 +43,12 @@ def test_droits_par_service():
     # Lecture publique
     assert client.get("/vehicules").status_code == 200
 
-    # Statut : admin d'un autre service refusé, service Retour accepté avec sa clé, mauvaise clé refusée
+    # Statut : administrateur accepté, service Retour accepté avec sa clé, mauvaise clé refusée
     url = f"/vehicules/{vid}/statut"
-    assert client.put(url, json={"statut": "MAINTENANCE"}, headers=jeton("CONTRAT")).status_code == 403
+    assert client.put(url, json={"statut": "MAINTENANCE"}, headers=jeton(None)).status_code == 200
     assert client.put(url, json={"statut": "MAINTENANCE"}, headers={"X-API-Key": "mauvaise"}).status_code == 401
     assert client.put(url, json={"statut": "DISPONIBLE"}, headers={"X-API-Key": "cle-retours-test"}).status_code == 200
 
-    # Suppression : seulement l'administrateur Véhicule
-    assert client.delete(f"/vehicules/{vid}", headers=jeton("RETOUR")).status_code == 403
-    assert client.delete(f"/vehicules/{vid}", headers=jeton("VEHICULE")).status_code in (200, 204)
+    # Suppression : refusée à un client, permise à l'administrateur
+    assert client.delete(f"/vehicules/{vid}", headers=jeton(None, role="CLIENT")).status_code == 403
+    assert client.delete(f"/vehicules/{vid}", headers=jeton(None)).status_code in (200, 204)

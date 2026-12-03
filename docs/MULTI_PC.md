@@ -112,7 +112,7 @@ Pour retirer la règle après la séance : `Remove-NetFirewallRule -DisplayName 
    docker compose -f compose.leila.yaml up -d --build
    docker compose -f compose.leila.yaml exec service_auth python -m service_auth.create_admin
    ```
-   À lancer 4 fois : un administrateur par service (la commande demande le service : 1 Véhicules, 2 Réservations, 3 Contrats, 4 Retours). Chaque administrateur ne voit et ne gère que son service.
+   À lancer une seule fois : l'application a un seul administrateur, qui voit et gère tous les services.
 3. **Maryam** :
    ```powershell
    docker compose -f compose.maryam.yaml up -d --build

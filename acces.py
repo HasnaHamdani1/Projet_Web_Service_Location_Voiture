@@ -1,7 +1,7 @@
 """Contrôle d'accès du service Véhicule.
 
 - Lecture (GET) : publique (catalogue, autres services).
-- Écriture : réservée à l'administrateur du service Véhicule (jeton de service_auth, claim service = VEHICULE).
+- Écriture : réservée à l'administrateur de l'application (un seul administrateur, jeton de service_auth).
 - Changement de statut : aussi autorisé au service Retour, avec sa clé X-API-Key (VEHICULE_SERVICE_API_KEYS).
 """
 import hmac
@@ -45,10 +45,8 @@ def _administrateur(creds: HTTPAuthorizationCredentials | None) -> dict:
 
 
 def admin_vehicules(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
-    identite = _administrateur(creds)
-    if identite["service"] != SERVICE:
-        raise HTTPException(status_code=403, detail="Action réservée à l'administrateur du service Véhicule")
-    return identite
+    # Un seul administrateur pour toute l'application : il gère tous les services
+    return _administrateur(creds)
 
 
 def admin_vehicules_ou_service(

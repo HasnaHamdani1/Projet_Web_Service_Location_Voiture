@@ -1,4 +1,4 @@
-"""Le jeton et /auth/me d'un administrateur indiquent le service qu'il gère (périmètre de ses droits)."""
+"""Un seul administrateur pour toute l'application : son jeton et /auth/me ne portent aucun périmètre de service."""
 import os
 
 import jwt
@@ -9,7 +9,7 @@ os.environ["JWT_SECRET"] = SECRET = "secret-de-test-service-auth-0123456789"
 
 from service_auth.database import Base, SessionLocal, engine  # noqa: E402
 from service_auth.main import app  # noqa: E402
-from service_auth.models import Administrateur, AdministrateurService, Client, Utilisateur  # noqa: E402
+from service_auth.models import Administrateur, Client, Utilisateur  # noqa: E402
 from service_auth.security import hash_password  # noqa: E402
 
 MDP = "MotDePasseTest2026"
@@ -19,15 +19,12 @@ def setup_module():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
-        for i, (email, service) in enumerate([("leila@test.ma", "VEHICULE"), ("maryam@test.ma", "RESERVATION")], 1):
-            db.add(Utilisateur(id=i, nom=email, email=email, mot_de_passe=hash_password(MDP), role="ADMINISTRATEUR"))
-            db.flush()
-            db.add(Administrateur(id=i))
-            db.flush()
-            db.add(AdministrateurService(administrateur_id=i, service=service))
-        db.add(Utilisateur(id=3, nom="Client", email="client@test.ma", mot_de_passe=hash_password(MDP), role="CLIENT"))
+        db.add(Utilisateur(id=1, nom="Admin", email="admin@test.ma", mot_de_passe=hash_password(MDP), role="ADMINISTRATEUR"))
         db.flush()
-        db.add(Client(id=3, adresse="Agadir"))
+        db.add(Administrateur(id=1))
+        db.add(Utilisateur(id=2, nom="Client", email="client@test.ma", mot_de_passe=hash_password(MDP), role="CLIENT"))
+        db.flush()
+        db.add(Client(id=2, adresse="Agadir"))
         db.commit()
 
 
@@ -36,15 +33,15 @@ def teardown_module():
     os.remove("test_auth.db")
 
 
-def test_jeton_et_profil_contiennent_le_service():
+def test_admin_unique_sans_service():
     client = TestClient(app)
-    for email, service in [("leila@test.ma", "VEHICULE"), ("maryam@test.ma", "RESERVATION")]:
-        r = client.post("/auth/token", json={"email": email, "mot_de_passe": MDP})
-        assert r.status_code == 200, r.text
-        token = r.json()["access_token"]
-        assert jwt.decode(token, SECRET, algorithms=["HS256"])["service"] == service
-        profil = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"}).json()
-        assert profil["role"] == "ADMINISTRATEUR" and profil["service"] == service
+    r = client.post("/auth/token", json={"email": "admin@test.ma", "mot_de_passe": MDP})
+    assert r.status_code == 200, r.text
+    token = r.json()["access_token"]
+    claims = jwt.decode(token, SECRET, algorithms=["HS256"])
+    assert claims["role"] == "ADMINISTRATEUR" and "service" not in claims
+    profil = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"}).json()
+    assert profil["role"] == "ADMINISTRATEUR" and profil["service"] is None
 
 
 def test_client_sans_service():

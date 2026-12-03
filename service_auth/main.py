@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .database import SessionLocal
-from .models import AdministrateurService, Utilisateur, Client, Administrateur
+from .models import Utilisateur, Client, Administrateur
 from .schemas import (
     ClientRegistration,
     LoginRequest,
@@ -47,11 +47,8 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def service_administrateur(db: Session, utilisateur: Utilisateur) -> str | None:
-    """Service géré par un administrateur (table administrateur_services), None pour un client."""
-    if utilisateur.role != "ADMINISTRATEUR":
-        return None
-    ligne = db.get(AdministrateurService, utilisateur.id)
-    return ligne.service if ligne else None
+    """Un seul administrateur pour toute l'application : il gère tous les services (aucun périmètre)."""
+    return None
 
 
 def get_db():

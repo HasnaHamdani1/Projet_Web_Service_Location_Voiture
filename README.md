@@ -23,7 +23,7 @@ Distributed car-rental application (G9). The services talk to each other only th
    ```powershell
    docker compose down -v        # only to restart from an empty database
    docker compose up --build
-   docker compose exec service_auth python -m service_auth.create_admin   # one administrator per service (run 4 times)
+   docker compose exec service_auth python -m service_auth.create_admin   # the single administrator of the whole application (run once)
    ```
 
 3. Open:
@@ -44,12 +44,13 @@ Agency reservations page (`/admin/reservations.html`): list with monthly counter
 
 Browser pages find the APIs on the same machine as the page (`frontend/server.py` writes `config.js`), so the same platform also works when opened from another computer (classroom network) with a single address to share. Set `AUTH_API_URL`, `VEHICLE_API_URL`… only to point elsewhere.
 
-## Administrators and rights per service
+## Administrator
 
-Each administrator manages **one** service, chosen when the account is created (`create_admin` asks for it, stored in table `administrateur_services`, migration 008): `VEHICULE` (Leila), `RESERVATION` (Maryam), `CONTRAT` (Sara), `RETOUR` (Hasna). The token issued by the Authentication service carries this `service` claim and `GET /auth/me` returns it.
+The application has **one single administrator** for all services. `create_admin` asks for no service and refuses to create a second administrator account. The token issued by the Authentication service carries `role = ADMINISTRATEUR` and no `service` claim (`GET /auth/me` returns `service: null`).
 
-- Every administrator sees the **Dashboard** and the menu of **their own service** only. Opening another service's page sends them back to the dashboard.
-- Every API **refuses (403)** a write action by an administrator of another service: Vehicle (add, edit, photo, delete), Reservation (counter confirmation, cancellation, CSV export, customer records), Contract (create, deposit, validation, closing), Return (record, edit, delete). Reading stays open.
+- The administrator sees the **Dashboard** and **every menu**: Vehicles, Reservations, Contracts, Returns.
+- Every API accepts the administrator's write actions and **refuses (403)** them to a customer: Vehicle (add, edit, photo, delete), Reservation (counter confirmation, cancellation, CSV export, customer records), Contract (create, deposit, validation, closing), Return (record, edit, delete). Reading stays open.
+- Table `administrateur_services` (migration 008) is no longer used; it is kept so existing databases still start.
 - Service-to-service calls use an `X-API-Key`: Contract → Reservation (`RESERVATION_SERVICE_API_KEYS` / `CONTRAT_RESERVATION_API_KEY`), Return → Contract (`CONTRAT_SERVICE_API_KEYS` / `RETOUR_CONTRAT_API_KEY`), Reservation, Contract and Return → Vehicle (`VEHICULE_SERVICE_API_KEYS` / `RESERVATION_VEHICULE_API_KEY`, `CONTRAT_VEHICULE_API_KEY`, `RETOUR_VEHICULE_API_KEY`).
 - The Return interface (port 5173) receives the administrator's token from the dashboard menu (`#jeton=…`, removed from the address at once).
 
