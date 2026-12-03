@@ -4,6 +4,9 @@
 -- - 6 véhicules disponibles, avec leurs photos (copiées dans /app/uploads par Dockerfile.vehicule).
 -- Exécuté seulement sur une base vide (docker-entrypoint-initdb.d), après 001 à 008.
 
+-- Fichier en UTF-8 : sans cette ligne, « Série » est enregistré « SÃ©rie »
+SET NAMES utf8mb4;
+
 INSERT INTO utilisateurs (id, nom, email, motDePasse, telephone, role) VALUES
   (1, 'Administrateur PARC AUTO', 'admin@parcauto.ma', 'scrypt$16384$8$1$qbgkwLws_J-L2zumqK6pNA$s1wtU96-sm5bCdHys8zcKCRaWLk7nkJhxmQCXMMGnKnv0M3YOf-ldV8WdsfMqlrPA7zM1Iru4cS--7GMDfwcZQ', NULL, 'ADMINISTRATEUR');
 INSERT INTO administrateurs (id) VALUES (1);

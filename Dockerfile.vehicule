@@ -20,8 +20,8 @@ COPY --chown=appuser:appgroup acces.py database.py models.py main.py ./
 
 # Photos des véhicules de départ (database/migrations/009_donnees_initiales.sql) : Docker les copie
 # dans le volume vehicule_images à sa création, le catalogue n'est donc pas vide au premier lancement.
-COPY --chown=appuser:appgroup frontend/images/veh1.jpg frontend/images/veh3.jpg frontend/images/veh4.jpg \
-     frontend/images/veh5.jpg frontend/images/veh6.jpg frontend/images/veh7.jpg /app/uploads/
+# Photos recadrées au format des cartes du catalogue (paysage 3:2, voiture au centre)
+COPY --chown=appuser:appgroup database/photos_vehicules/ /app/uploads/
 
 USER appuser
 
