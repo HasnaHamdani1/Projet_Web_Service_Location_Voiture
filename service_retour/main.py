@@ -151,6 +151,10 @@ def obtenir_liste_retours(db: Session = Depends(get_db)):
     for r in db.query(Retour).order_by(Retour.id.desc()).all():
 
         c = contrats.get(r.contrat_id, {})
+        vehicule = (
+            retour_service.vehiculeDuContrat(c)
+            if c else {"immatriculation": "-", "vehicule": "-"}
+        )
 
         etat = (
             r.etatVehicule.value
@@ -161,8 +165,8 @@ def obtenir_liste_retours(db: Session = Depends(get_db)):
         liste.append({
             "id": r.id,
             "contrat": c.get("numero_contrat", str(r.contrat_id)),
-            "immat": "-",          # à compléter avec le service Véhicule
-            "vehicule": "-",
+            "immat": vehicule["immatriculation"],
+            "vehicule": vehicule["vehicule"],
             "prevu": c.get("periode_fin"),
             "effectif": r.dateRetour,
             "retard": r.dureeRetardJours or 0,
@@ -237,6 +241,7 @@ def apercu_retour(
     return {
         "contrat_id": contrat_id,
         "numeroContrat": contrat["numero_contrat"],
+        **retour_service.vehiculeDuContrat(contrat),
         "dateFin": date_fin.isoformat(),
         "enRetard": en_retard,
         "dureeRetardJours": duree_retard,

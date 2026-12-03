@@ -206,6 +206,19 @@ export default function NouveauRetour({ onTermine, onAnnuler }) {
             </label>
           </div>
 
+          {/* ===== Véhicule du contrat (lu par le backend) ===== */}
+          <p className="mini-titre">🚘 Véhicule</p>
+          <div className="grille-4">
+            <label className="champ">
+              <span className="champ-label">Immatriculation</span>
+              <input readOnly value={apercu?.immatriculation || '—'} />
+            </label>
+            <label className="champ">
+              <span className="champ-label">Véhicule</span>
+              <input readOnly value={apercu?.vehicule || '—'} />
+            </label>
+          </div>
+
           {/* ===== Ligne 2 : retard (calculé) ===== */}
           <p className="mini-titre">⏱️ Retard <span>{indice}</span></p>
           <div className="grille-4">

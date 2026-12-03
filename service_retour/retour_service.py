@@ -94,6 +94,29 @@ class RetourService:
             "vehicule_id": resa.get("vehicule_id"),
         }
 
+    # 1d bis. Véhicule loué par un contrat (immatriculation + libellé) pour l'affichage.
+    #   Lu dans la réservation jointe au contrat ; sinon demandé au service Véhicule (lecture publique).
+    def vehiculeDuContrat(self, contrat: dict) -> dict:
+        resa = contrat.get("reservation") or {}
+        detail = resa.get("vehicule") or {}
+        immat = resa.get("vehicule_immatriculation") or detail.get("immatriculation")
+        libelle = resa.get("vehicule_libelle") or " ".join(
+            x for x in (detail.get("marque"), detail.get("modele")) if x
+        )
+        vehicule_id = resa.get("vehicule_id") or detail.get("id")
+
+        if (not immat or not libelle) and vehicule_id:
+            try:
+                r = requests.get(f"{self.vehicule_api_url}/vehicules/{vehicule_id}", timeout=5)
+                if r.ok:
+                    v = r.json()
+                    immat = immat or v.get("immatriculation")
+                    libelle = libelle or " ".join(x for x in (v.get("marque"), v.get("modele")) if x)
+            except requests.exceptions.RequestException:
+                pass
+
+        return {"immatriculation": immat or "-", "vehicule": libelle or "-"}
+
     # 1e. Compatibilité : utilisée par /retours/traiter
     def recupererDetailsReservationParContrat(self, contrat_id: int) -> dict:
         return self.extraireReservation(self.obtenirContrat(contrat_id))
