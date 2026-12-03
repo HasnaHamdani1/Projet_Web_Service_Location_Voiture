@@ -24,6 +24,8 @@ services:
       - ./service_reservation/migrations/006_service_reservation.sql:/docker-entrypoint-initdb.d/006_service_reservation.sql:ro
       - ./database/migrations/007_vehicules_image_url.sql:/docker-entrypoint-initdb.d/007_vehicules_image_url.sql:ro
       - ./database/migrations/008_administrateur_services.sql:/docker-entrypoint-initdb.d/008_administrateur_services.sql:ro
+      # Données de départ : administrateur unique + 6 véhicules (catalogue non vide au premier lancement)
+      - ./database/migrations/009_donnees_initiales.sql:/docker-entrypoint-initdb.d/009_donnees_initiales.sql:ro
     # Ouverte aux autres PC : tous les services de l'équipe utilisent cette base
     ports:
       - "3306:3306"

@@ -112,7 +112,7 @@ Pour retirer la règle après la séance : `Remove-NetFirewallRule -DisplayName 
    docker compose -f compose.leila.yaml up -d --build
    docker compose -f compose.leila.yaml exec service_auth python -m service_auth.create_admin
    ```
-   À lancer une seule fois : l'application a un seul administrateur, qui voit et gère tous les services.
+   Facultatif : la base neuve contient déjà l'administrateur unique (admin@parcauto.ma / ParcAuto@2026) et 6 véhicules ; cette commande change son nom, son e-mail et son mot de passe.
 3. **Maryam** :
    ```powershell
    docker compose -f compose.maryam.yaml up -d --build

@@ -23,8 +23,10 @@ Distributed car-rental application (G9). The services talk to each other only th
    ```powershell
    docker compose down -v        # only to restart from an empty database
    docker compose up --build
-   docker compose exec service_auth python -m service_auth.create_admin   # the single administrator of the whole application (run once)
+   docker compose exec service_auth python -m service_auth.create_admin   # optional: change the administrator's name, e-mail and password
    ```
+
+   A new database already contains demo data (`database/migrations/009_donnees_initiales.sql`): the single administrator `admin@parcauto.ma` / `ParcAuto@2026` and 6 available vehicles with their photos, so the catalogue is not empty on first launch.
 
 3. Open:
 
@@ -46,7 +48,7 @@ Browser pages find the APIs on the same machine as the page (`frontend/server.py
 
 ## Administrator
 
-The application has **one single administrator** for all services. `create_admin` asks for no service and refuses to create a second administrator account. The token issued by the Authentication service carries `role = ADMINISTRATEUR` and no `service` claim (`GET /auth/me` returns `service: null`).
+The application has **one single administrator** for all services (created by `009_donnees_initiales.sql`). `create_admin` asks for no service and never creates a second administrator: it updates the existing one (name, e-mail, password). The token issued by the Authentication service carries `role = ADMINISTRATEUR` and no `service` claim (`GET /auth/me` returns `service: null`).
 
 - The administrator sees the **Dashboard** and **every menu**: Vehicles, Reservations, Contracts, Returns.
 - Every API accepts the administrator's write actions and **refuses (403)** them to a customer: Vehicle (add, edit, photo, delete), Reservation (counter confirmation, cancellation, CSV export, customer records), Contract (create, deposit, validation, closing), Return (record, edit, delete). Reading stays open.
@@ -78,7 +80,7 @@ The Return service updates the vehicle and closes the contract **before** saving
 | Return → Contract | `GET /contrats/{id}`, `PUT /contrats/{id}/statut` `{"statut":"CLOTURE"}` (header `X-API-Key`) | close the contract |
 | Return → Vehicle | `PUT /vehicules/{id}/statut` (header `X-API-Key`) | vehicle back to `DISPONIBLE` or `MAINTENANCE` |
 
-Database initialization on an empty volume: dump `Base_de_données/db_location_voitures.sql`, Contract migrations 002-005, Reservation 006, Vehicle 007 and Authentication 008 (`database/migrations`). Scripts run only on an empty data directory; for an existing volume, apply the missing migrations once or run `docker compose down -v`.
+Database initialization on an empty volume: dump `Base_de_données/db_location_voitures.sql`, Contract migrations 002-005, Reservation 006, Vehicle 007, Authentication 008 and demo data 009 (`database/migrations`). Scripts run only on an empty data directory; for an existing volume, apply the missing migrations once or run `docker compose down -v`.
 
 ## Shared database and service discovery
 
